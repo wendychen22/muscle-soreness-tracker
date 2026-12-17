@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#718879">
+<meta name="description" content="運動酸痛追蹤器：記錄運動、隔天酸痛部位與恢復趨勢。">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>運動酸痛追蹤器</title>
+<style>
+:root{--green:#718879;--green2:#e8eee8;--ink:#29352f;--muted:#7c8780;--paper:#fbfaf6;--line:#e6e8e1;--pink:#e99b9c;--orange:#d98e42;--shadow:0 8px 24px #26382c12}
+*{box-sizing:border-box}body{margin:0;background:#f1f2ed;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100dvh;background:var(--paper);padding-bottom:86px;box-shadow:var(--shadow)}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:white;padding:17px 18px calc(14px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:19px;margin:0;font-weight:750}header small{opacity:.85}
+main{padding:16px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #26382c08}
+.hero{background:linear-gradient(120deg,#e8eee7,#f4f1e9);padding:20px;border-radius:18px;margin-bottom:14px}.hero h2{margin:0 0 6px;font-size:20px}.hero p{margin:0;color:#68766d;font-size:14px}
+.btn{border:0;border-radius:14px;padding:12px 16px;background:var(--green);color:#fff;font-weight:700}.btn.secondary{background:#edf1ec;color:var(--green)}.btn.danger{background:#fff0ef;color:#a94e4e}.btn.full{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grow{flex:1}
+label{display:block;font-size:13px;color:#657168;font-weight:650;margin:12px 0 6px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink);outline-color:var(--green)}
+textarea{min-height:76px;resize:vertical}
+.tabs{display:flex;gap:7px;background:#f1f2ee;padding:5px;border-radius:14px;margin-bottom:14px}.tabs button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:11px;color:#6f7a72;font-size:13px;font-weight:700}.tabs button.active{background:var(--green);color:white}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
+.muted{color:var(--muted);font-size:13px}.tag{display:inline-block;border-radius:99px;background:#fceced;color:#a95e63;padding:5px 9px;font-size:12px;margin:3px 3px 0 0}.tag.green{background:#e8efe8;color:#59715f}
+.bodygrid{display:block;max-width:440px;margin:0 auto}
+.bodycard{background:#fbfaf8;border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center}
+.bodycard strong{display:block;font-size:13px;margin-bottom:4px}
+.bodycard svg{width:100%;height:auto;max-height:760px;display:block;touch-action:manipulation}
+.bodycard svg .muscle{cursor:pointer;outline:none}
+.bodycard svg .muscle:focus{stroke:#435e4b;stroke-width:2.2}
+.bodycard svg .muscle.selected{fill:#e99b9c;stroke:#b96870;stroke-width:1.7}
+.map-loading{padding:28px 8px;color:var(--muted);font-size:13px}
+.muscle{fill:#d9ddd8;stroke:#89958d;stroke-width:1.4;cursor:pointer;transition:.15s}
+.muscle.selected{fill:#e99b9c;stroke:#b96870;stroke-width:2.4}
+.muscle:focus{outline:none;stroke:#435e4b;stroke-width:3}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:#d9ddd8}.dot.sel{background:var(--pink)}
+.choice{display:flex;flex-wrap:wrap;gap:7px}.choice button{border:1px solid var(--line);background:#fff;color:#5d6b62;border-radius:99px;padding:8px 11px;font-size:13px}.choice button.active{background:var(--green);color:white;border-color:var(--green)}
+.severity{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.severity button{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 2px;font-size:13px;color:#657168}.severity button.active{background:#e8eee8;border:2px solid var(--green);color:#405b48;font-weight:800}
+.log{border-bottom:1px solid var(--line);padding:12px 0}.log:last-child{border:0}.log h3{margin:0 0 4px}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:8}.bottom button{flex:1;border:0;background:transparent;color:#7b867e;padding:7px 2px;font-size:12px}.bottom button.active{color:var(--green);font-weight:800}
+.hidden{display:none!important}.status{font-size:12px;color:#637268}.notice{background:#fff7e8;border:1px solid #f0dfc0;padding:11px;border-radius:12px;font-size:13px;color:#86602d}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#f1f4ef;border-radius:14px;padding:13px}.stat b{font-size:23px;display:block}.bar{height:8px;background:#edf0eb;border-radius:20px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--green);border-radius:20px}
+footer{padding:8px 16px;color:#89938c;font-size:11px;text-align:center}
+@media(max-width:430px){main{padding:12px}.bodycard{padding:8px 4px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>運動酸痛追蹤器</h1><small>了解身體的訓練反應</small></div><span id="cloudBadge">☁ 尚未連線</span></header>
+<main>
+<section id="homeView">
+ <div class="hero"><h2>今天身體哪裡有感覺？</h2><p>記錄運動後的酸痛分布，慢慢認識自己的訓練反應。</p></div>
+ <button class="btn full" id="newBtn">＋ 新增酸痛紀錄</button>
+ <div class="panel" style="margin-top:14px"><div class="row between"><h2>最近紀錄</h2><span class="muted" id="logCount">0 筆</span></div><div id="recentList" class="muted">目前還沒有紀錄。</div></div>
+ <div class="panel"><h2>常見酸痛部位</h2><div id="topStats" class="muted">累積幾筆紀錄後，這裡會顯示統計。</div></div>
+</section>
+
+<section id="editView" class="hidden">
+ <div class="row between"><h2 id="formTitle">新增酸痛紀錄</h2><button class="btn secondary" id="cancelBtn">返回</button></div>
+ <div class="panel">
+  <div class="row">
+   <div class="grow"><label>運動日期</label><input type="date" id="workoutDate"></div>
+   <div class="grow"><label>運動類型</label><select id="exercise"><option>重量訓練</option><option>有氧運動</option><option>游泳</option><option>瑜伽／伸展</option><option>其他</option></select></div>
+  </div>
+  <label>運動內容（選填）</label><input id="detail" placeholder="例如：啞鈴臥推、滑輪下拉、深蹲">
+ </div>
+ <div class="panel">
+  <h2>選擇酸痛部位</h2><p class="muted">切換正面／背面，點選肌肉區域；左右以「你自己的左／右側」為準。</p>
+  <div class="tabs"><button class="active" data-side="front">正面</button><button data-side="back">背面</button></div>
+  <div class="bodygrid" id="bodyMaps"><div class="map-loading">肌肉圖載入中…</div></div>
+  <div class="legend"><span><i class="dot"></i>未選取</span><span><i class="dot sel"></i>已選取</span></div>
+  <div id="selectedList" class="choice"></div>
+ </div>
+ <div class="panel">
+  <h2>酸痛程度</h2><div class="severity" id="severity"><button data-v="1">1<br><small>微痠</small></button><button data-v="2">2<br><small>輕微</small></button><button data-v="3" class="active">3<br><small>明顯</small></button><button data-v="4">4<br><small>很痠</small></button><button data-v="5">5<br><small>非常痠</small></button></div>
+  <label>備註（選填）</label><textarea id="notes" placeholder="例如：左側比右側痠、特定動作時有感……"></textarea>
+ </div>
+ <button class="btn full" id="saveBtn">儲存紀錄</button>
+ <p class="muted">提醒：肌肉痠痛不等於動作一定正確，也不是訓練有效的必要條件。</p>
+</section>
+
+<section id="historyView" class="hidden">
+ <h2>紀錄總覽</h2><div class="panel"><div class="row between"><span class="muted">所有紀錄</span><button class="btn secondary" id="exportBtn">匯出 JSON</button></div><div id="historyList"></div></div>
+</section>
+
+<section id="settingsView" class="hidden">
+ <h2>雲端與設定</h2>
+ <div class="panel">
+  <h2>Supabase 雲端連線</h2>
+  <p class="muted">填入自己的 Supabase Project URL 和 anon/public key，再以 Email Magic Link 登入。不要填入 service_role key。</p>
+  <label>Project URL</label><input id="supabaseUrl" placeholder="https://xxxx.supabase.co" autocomplete="url">
+  <label>Publishable / anon key</label><textarea id="supabaseKey" placeholder="sb_publishable_... 或舊版 anon key" style="min-height:65px"></textarea>
+  <button class="btn full" id="connectBtn" style="margin-top:10px">儲存連線設定</button>
+  <div class="notice" style="margin-top:12px">雲端同步啟用前，請先在 Supabase SQL Editor 執行下載包內的 schema.sql，並在 Authentication 設定允許 Email 登入。</div>
+  <label>登入 Email</label><input id="email" type="email" placeholder="you@example.com">
+  <button class="btn secondary full" id="loginBtn" style="margin-top:8px">寄送登入連結</button>
+  <p class="status" id="authStatus">尚未登入。</p>
+  <button class="btn danger full" id="logoutBtn">登出</button>
+ </div>
+ <div class="panel">
+  <h2>資料備份</h2><p class="muted">可匯出所有紀錄為 JSON，保存在手機或雲端硬碟。</p>
+  <button class="btn secondary full" id="backupBtn">下載備份 JSON</button>
+  <label>從備份還原</label><input id="restoreFile" type="file" accept="application/json">
+  <p class="muted">還原會合併匯入紀錄，不會自動刪除現有資料。</p>
+ </div>
+ <div class="panel"><h2>關於</h2><p class="muted">資料預設先存在此裝置；完成 Supabase 設定及登入後，可同步到個人雲端帳號。請勿在公開或共用裝置登入。</p></div>
+</section>
+</main>
+<nav class="bottom"><button class="active" data-view="homeView">⌂<br>首頁</button><button data-view="historyView">▤<br>紀錄</button><button data-view="editView">＋<br>新增</button><button data-view="settingsView">⚙<br>設定</button></nav>
+<footer>運動酸痛追蹤器 · 個人使用紀錄工具</footer>
+</div>
+<script type="module" src="./app.js"></script>
+</body></html>
