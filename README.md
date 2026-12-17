@@ -38,3 +38,8 @@
 
 ## 本機測試
 需要透過本機 HTTP server 測試 Service Worker，例如 VS Code Live Server；直接雙擊 `index.html` 不會啟用 PWA 安裝與 Service Worker。
+
+
+## 肌肉圖資產（新版）
+
+正面與背面肌肉圖位於 `assets/muscle_front.svg`、`assets/muscle_back.svg`。請保留 `assets` 資料夾結構一併上傳至 GitHub Pages；圖上的肌肉區域可直接點選，選取資料仍存於原本的 `muscleSorenessLogs_v1`，不會清除舊紀錄。

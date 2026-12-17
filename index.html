@@ -25,10 +25,14 @@ textarea{min-height:76px;resize:vertical}
 .tabs{display:flex;gap:7px;background:#f1f2ee;padding:5px;border-radius:14px;margin-bottom:14px}.tabs button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:11px;color:#6f7a72;font-size:13px;font-weight:700}.tabs button.active{background:var(--green);color:white}
 h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
 .muted{color:var(--muted);font-size:13px}.tag{display:inline-block;border-radius:99px;background:#fceced;color:#a95e63;padding:5px 9px;font-size:12px;margin:3px 3px 0 0}.tag.green{background:#e8efe8;color:#59715f}
-.bodygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bodycard{background:#fbfaf8;border:1px solid var(--line);border-radius:15px;padding:10px 6px;text-align:center}
+.bodygrid{display:block;max-width:440px;margin:0 auto}
+.bodycard{background:#fbfaf8;border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center}
 .bodycard strong{display:block;font-size:13px;margin-bottom:4px}
-.bodycard svg{width:100%;height:260px;display:block;touch-action:manipulation}
+.bodycard svg{width:100%;height:auto;max-height:760px;display:block;touch-action:manipulation}
+.bodycard svg .muscle{cursor:pointer;outline:none}
+.bodycard svg .muscle:focus{stroke:#435e4b;stroke-width:2.2}
+.bodycard svg .muscle.selected{fill:#e99b9c;stroke:#b96870;stroke-width:1.7}
+.map-loading{padding:28px 8px;color:var(--muted);font-size:13px}
 .muscle{fill:#d9ddd8;stroke:#89958d;stroke-width:1.4;cursor:pointer;transition:.15s}
 .muscle.selected{fill:#e99b9c;stroke:#b96870;stroke-width:2.4}
 .muscle:focus{outline:none;stroke:#435e4b;stroke-width:3}
@@ -41,7 +45,7 @@ h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
 .hidden{display:none!important}.status{font-size:12px;color:#637268}.notice{background:#fff7e8;border:1px solid #f0dfc0;padding:11px;border-radius:12px;font-size:13px;color:#86602d}
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#f1f4ef;border-radius:14px;padding:13px}.stat b{font-size:23px;display:block}.bar{height:8px;background:#edf0eb;border-radius:20px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--green);border-radius:20px}
 footer{padding:8px 16px;color:#89938c;font-size:11px;text-align:center}
-@media(max-width:430px){main{padding:12px}.bodycard svg{height:225px}.panel{padding:13px}.bodygrid{gap:6px}}
+@media(max-width:430px){main{padding:12px}.bodycard{padding:8px 4px}.panel{padding:13px}}
 </style>
 </head>
 <body>
@@ -67,7 +71,7 @@ footer{padding:8px 16px;color:#89938c;font-size:11px;text-align:center}
  <div class="panel">
   <h2>選擇酸痛部位</h2><p class="muted">切換正面／背面，點選肌肉區域；左右以「你自己的左／右側」為準。</p>
   <div class="tabs"><button class="active" data-side="front">正面</button><button data-side="back">背面</button></div>
-  <div class="bodygrid" id="bodyMaps"></div>
+  <div class="bodygrid" id="bodyMaps"><div class="map-loading">肌肉圖載入中…</div></div>
   <div class="legend"><span><i class="dot"></i>未選取</span><span><i class="dot sel"></i>已選取</span></div>
   <div id="selectedList" class="choice"></div>
  </div>

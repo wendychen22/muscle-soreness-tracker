@@ -4,42 +4,56 @@ const $ = id => document.getElementById(id);
 const STORE="muscleSorenessLogs_v1", CONFIG="muscleSorenessSupabase_v1";
 let logs=JSON.parse(localStorage.getItem(STORE)||"[]"), selected=new Set(), severity=3, currentEdit=null, side="front", supabase=null, user=null;
 
-const muscleDefs=[
- ["前側三角肌","front","M"],["中束三角肌","front","L"],["胸大肌","front","M"],["肱二頭肌","front","L"],["前臂屈肌群","front","L"],["腹直肌","front","M"],["腹斜肌","front","L"],["股四頭肌","front","L"],["內收肌群","front","M"],["脛前肌","front","L"],
- ["上斜方肌","back","M"],["中斜方肌","back","M"],["下斜方肌","back","M"],["後束三角肌","back","L"],["菱形肌","back","M"],["背闊肌","back","L"],["豎脊肌","back","M"],["肱三頭肌","back","L"],["前臂伸肌群","back","L"],["臀大肌","back","M"],["臀中肌","back","L"],["腿後肌群","back","L"],["腓腸肌","back","L"],["比目魚肌","back","L"]
-];
-const positions={
- front:[
-  [120,45,18,16,"前側三角肌"],[80,63,14,20,"中束三角肌"],[160,63,14,20,"中束三角肌"],[120,78,28,22,"胸大肌"],[89,111,11,23,"肱二頭肌"],[151,111,11,23,"肱二頭肌"],[78,151,9,25,"前臂屈肌群"],[162,151,9,25,"前臂屈肌群"],[120,125,17,28,"腹直肌"],[98,145,10,18,"腹斜肌"],[142,145,10,18,"腹斜肌"],[103,205,12,37,"股四頭肌"],[137,205,12,37,"股四頭肌"],[120,218,10,26,"內收肌群"],[104,277,8,24,"脛前肌"],[136,277,8,24,"脛前肌"]
- ],
- back:[
-  [120,45,18,15,"上斜方肌"],[120,70,22,13,"中斜方肌"],[120,92,17,14,"下斜方肌"],[80,65,14,18,"後束三角肌"],[160,65,14,18,"後束三角肌"],[99,100,12,29,"背闊肌"],[141,100,12,29,"背闊肌"],[120,125,9,37,"豎脊肌"],[80,112,9,23,"肱三頭肌"],[160,112,9,23,"肱三頭肌"],[70,151,8,24,"前臂伸肌群"],[170,151,8,24,"前臂伸肌群"],[98,188,17,20,"臀中肌"],[142,188,17,20,"臀中肌"],[100,207,14,20,"臀大肌"],[140,207,14,20,"臀大肌"],[102,244,11,30,"腿後肌群"],[138,244,11,30,"腿後肌群"],[103,282,9,20,"腓腸肌"],[137,282,9,20,"腓腸肌"],[113,286,6,18,"比目魚肌"],[127,286,6,18,"比目魚肌"]
- ]
-};
+const svgCache={front:null,back:null};
+let mapRenderToken=0;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function persist(){localStorage.setItem(STORE,JSON.stringify(logs));renderAll();}
-function bodySvg(which){
- const pts=positions[which], label=which==="front"?"正面":"背面";
- let shapes=`<svg viewBox="0 0 240 320" role="img" aria-label="${label}肌肉選擇圖">
- <g fill="#e5e7e2" stroke="#9ca69e" stroke-width="1.5">
- <circle cx="120" cy="23" r="14"/><path d="M107 39 Q92 42 82 52 L67 88 L75 98 L88 76 L92 130 L86 177 L95 190 L102 162 L105 184 L99 226 L93 267 L103 272 L115 226 L120 194 L125 226 L137 272 L147 267 L141 226 L135 184 L138 162 L145 190 L154 177 L148 130 L152 76 L165 98 L173 88 L158 52 Q148 42 133 39 Z"/>
- <path d="M106 39 Q120 47 134 39 L139 53 L130 68 L110 68 L101 53Z"/>
- <path d="M101 183 L139 183 L143 222 L137 272 L126 274 L120 228 L114 274 L103 272 L97 222Z"/>
- </g>`;
- pts.forEach(([x,y,rx,ry,name],i)=>{
-  const left = x<120 ? "左側" : x>120 ? "右側" : "中線";
-  const key=`${left} ${name}`;
-  const is=selected.has(key);
-  shapes+=`<ellipse class="muscle ${is?"selected":""}" tabindex="0" role="button" aria-label="${key}" data-key="${key}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"><title>${key}</title></ellipse>`;
+async function loadMuscleSvg(which){
+ if(svgCache[which])return svgCache[which];
+ const response=await fetch(`./assets/muscle_${which}.svg`);
+ if(!response.ok)throw new Error(`肌肉圖載入失敗（${response.status}）`);
+ const source=await response.text();
+ const doc=new DOMParser().parseFromString(source,"image/svg+xml");
+ if(doc.querySelector("parsererror"))throw new Error("肌肉圖格式無法讀取");
+ const svg=doc.documentElement;
+ svg.setAttribute("role","group");
+ svg.setAttribute("aria-label",which==="front"?"人體正面肌肉圖":"人體背面肌肉圖");
+ svg.removeAttribute("width");svg.removeAttribute("height");
+ svg.querySelectorAll("metadata").forEach(x=>x.remove());
+ svg.querySelectorAll(".muscle[data-label]").forEach(el=>{
+  const label=el.getAttribute("data-label");
+  el.setAttribute("tabindex","0");el.setAttribute("role","button");
+  el.setAttribute("aria-label",label);el.setAttribute("aria-pressed","false");
  });
- return shapes+"</svg>";
+ svgCache[which]=document.importNode(svg,true);
+ return svgCache[which];
 }
-function renderMaps(){
- $("bodyMaps").innerHTML=`<div class="bodycard"><strong>${side==="front"?"正面肌肉圖":"背面肌肉圖"}</strong>${bodySvg(side)}</div>`;
- document.querySelectorAll(".muscle").forEach(el=>{
-  const fn=()=>{const k=el.dataset.key;selected.has(k)?selected.delete(k):selected.add(k);renderMaps();renderSelected();};
-  el.addEventListener("click",fn);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}});
- });
+async function renderMaps(){
+ const token=++mapRenderToken;
+ const host=$("bodyMaps");
+ host.innerHTML='<div class="bodycard map-loading">肌肉圖載入中…</div>';
+ try{
+  const svg=await loadMuscleSvg(side);
+  if(token!==mapRenderToken)return;
+  const card=document.createElement("div");card.className="bodycard";
+  const heading=document.createElement("strong");heading.textContent=side==="front"?"正面肌肉圖":"背面肌肉圖";
+  const clone=document.importNode(svg,true);
+  clone.querySelectorAll(".muscle[data-label]").forEach(el=>{
+   const key=el.getAttribute("data-label");
+   const isSelected=selected.has(key);
+   el.classList.toggle("selected",isSelected);el.setAttribute("aria-pressed",String(isSelected));
+   const toggle=()=>{
+    selected.has(key)?selected.delete(key):selected.add(key);
+    renderMaps();renderSelected();
+   };
+   el.addEventListener("click",toggle);
+   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
+  });
+  card.append(heading,clone);host.replaceChildren(card);
+ }catch(error){
+  if(token!==mapRenderToken)return;
+  host.innerHTML=`<div class="notice">${esc(error.message)}。請確認 assets 資料夾與兩個 SVG 檔案有一起上傳。</div>`;
+ }
 }
 function renderSelected(){
  $("selectedList").innerHTML=selected.size?[...selected].map(k=>`<button class="active" data-remove="${esc(k)}">${esc(k)} ×</button>`).join(""):"<span class='muted'>尚未選擇部位</span>";
